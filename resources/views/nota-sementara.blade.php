@@ -861,6 +861,33 @@
                                 </div>
                             </div>
 
+
+                            <!-- Data Produk Sampingan -->
+                            <div class="section-title">
+                                <i class="bi bi-box-seam"></i>
+                                Pulang Konga dan Menir
+                            </div>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-md-6 col-sm-6 col-6">
+                                    <div class="form-group">
+                                        <label for="jumlah_konga" class="form-label">Jumlah Konga Pulang (Karung)</label>
+                                        <input class="form-control number-format" type="text" name="jumlah_konga_pulang" id="jumlah_konga_pulang"
+                                               inputmode="numeric" placeholder="0" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6 col-md-6 col-sm-6 col-6">
+                                    <div class="form-group">
+                                        <label for="jumlah_menir" class="form-label">Jumlah Menir Pulang (Kg)</label>
+                                        <input class="form-control number-format" type="text" name="jumlah_menir_pulang" id="jumlah_menir_pulang"
+                                               inputmode="numeric" placeholder="0" required>
+                                    </div>
+                                </div>
+
+
+                            </div>
+
                          <!-- Data Produk Sampingan -->
                             <div class="section-title">
                                 <i class="bi bi-box-seam"></i>
@@ -886,6 +913,8 @@
 
 
                             </div>
+
+
 
                             <div class="row">
                                 <div class="col-6">
@@ -1244,8 +1273,10 @@
                     jemur: getRawValue(document.getElementById('jemur')),
                     hargaJual: getRawValue(document.getElementById('harga_jual')),
                     jumlahKonga: getRawValue(document.getElementById('jumlah_konga')),
+                    jumlahKongaPulang: getRawValue(document.getElementById('jumlah_konga_pulang')),
                     // hargaKonga: getRawValue(document.getElementById('harga_konga')),
                     jumlahMenir: getRawValue(document.getElementById('jumlah_menir')),
+                    jumlahMenirPulang: getRawValue(document.getElementById('jumlah_menir_pulang')),
                     // hargaMenir: getRawValue(document.getElementById('harga_menir')),
                     biayaGiling: getRawValue(document.getElementById('biaya_giling')),
                     biayaBuruhGiling: getRawValue(document.getElementById('biaya_buruh_giling')),
@@ -1792,6 +1823,23 @@ link.href = canvas.toDataURL('image/jpeg', 1.0); // Gunakan JPEG untuk ukuran fi
                                     <td></td>
 
                                 </tr>
+
+                                   <tr class="calculation-row">
+                                    <td class="small-text">Konga Pulang</td>
+                                    <td>:</td>
+                                    <td class="bold">${formatCurrency(formData.jumlahKongaPulang, getDecimalPlaces(formData.jumlahKongaPulang))} Karung</td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                                <tr class="calculation-row">
+                                    <td class="small-text">Menir Pulang</td>
+                                    <td>:</td>
+                                    <td class="bold">${formatCurrency(formData.jumlahKongaPulang, getDecimalPlaces(formData.jumlahMenirPulang))} Kg</td>
+                                    <td></td>
+                                    <td></td>
+
+                                </tr>
+
                                 <tr class="calculation-row">
                                     <td class="small-text">Buruh Giling</td>
                                     <td>:</td>
@@ -2117,6 +2165,25 @@ link.href = canvas.toDataURL('image/jpeg', 1.0); // Gunakan JPEG untuk ukuran fi
                                     <td></td>
 
                                 </tr>
+
+
+ <tr class="calculation-row">
+                                    <td class="small-text">Konga Pulang</td>
+                                    <td>:</td>
+                                    <td class="bold">${formatCurrency(formData.jumlahKongaPulang, getDecimalPlaces(formData.jumlahKongaPulang))} Karung</td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                                <tr class="calculation-row">
+                                    <td class="small-text">Menir Pulang</td>
+                                    <td>:</td>
+                                    <td class="bold">${formatCurrency(formData.jumlahMenirPulang, getDecimalPlaces(formData.jumlahMenirPulang))} Kg</td>
+                                    <td></td>
+                                    <td></td>
+
+                                </tr>
+
+
                                 <tr class="calculation-row">
                                     <td class="small-text">Buruh Giling</td>
                                     <td>:</td>
@@ -2165,7 +2232,7 @@ link.href = canvas.toDataURL('image/jpeg', 1.0); // Gunakan JPEG untuk ukuran fi
             // Update placeholder on giling_kotor input
             document.getElementById('giling_kotor').addEventListener('input', function() {
                 let gilingKotor = parseFloat(this.value.replace(/,/g, '')) || 0;
-                let hasilPerhitungan = gilingKotor - (gilingKotor * 0.09);
+                let hasilPerhitungan = gilingKotor * 0.09;
 
                 let formatted = hasilPerhitungan.toLocaleString('id-ID', {
                     minimumFractionDigits: 0,
@@ -2175,6 +2242,19 @@ link.href = canvas.toDataURL('image/jpeg', 1.0); // Gunakan JPEG untuk ukuran fi
                 document.getElementById('pulang').placeholder = formatted;
 
             });
+
+            //  document.getElementById('giling_kotor').addEventListener('input', function() {
+            //     let gilingKotor = parseFloat(this.value.replace(/,/g, '')) || 0;
+            //     let hasilPerhitungan = gilingKotor - (gilingKotor * 0.09);
+
+            //     let formatted = hasilPerhitungan.toLocaleString('id-ID', {
+            //         minimumFractionDigits: 0,
+            //         maximumFractionDigits: 2
+            //     });
+
+            //     document.getElementById('pulang').placeholder = formatted;
+
+            // });
 
             // Reset form on load
             document.getElementById('gilingForm').reset();
