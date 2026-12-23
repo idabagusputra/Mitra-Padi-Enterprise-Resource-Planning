@@ -808,18 +808,19 @@
                                 </div>
                                 <div class="col-md-3 col-6">
                                     <div class="form-group">
-                                        <label for="pulang" class="form-label">Beras Pulang (Kg)</label>
-                                        <input class="form-control number-format" type="text" name="pulang" id="pulang"
-                                               inputmode="numeric" placeholder="0">
-                                    </div>
-                                </div>
-                                <div class="col-md-3 col-6">
-                                    <div class="form-group">
                                         <label for="pinjam" class="form-label">Pinjaman Beras (Kg)</label>
                                         <input class="form-control number-format" type="text" name="pinjam" id="pinjam"
                                                inputmode="numeric" placeholder="0" required>
                                     </div>
                                 </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="form-group">
+                                        <label for="pulang" class="form-label">Beras Pulang (Kg)</label>
+                                        <input class="form-control number-format" type="text" name="pulang" id="pulang"
+                                               inputmode="numeric" placeholder="0">
+                                    </div>
+                                </div>
+
                                 {{-- <div class="col-md-3 col-6">
                                     <div class="form-group">
                                         <label for="jemur" class="form-label">Jemur (Karung)</label>
@@ -2229,18 +2230,28 @@ link.href = canvas.toDataURL('image/jpeg', 1.0); // Gunakan JPEG untuk ukuran fi
                 `;
             }
 
-            // Update placeholder on giling_kotor input
-            document.getElementById('giling_kotor').addEventListener('input', function() {
-                let gilingKotor = parseFloat(this.value.replace(/,/g, '')) || 0;
-                let hasilPerhitungan = gilingKotor * 0.09;
+            // Update placeholder pada input pulang
+            function updatePlaceholder() {
+                const ambilAngka = id =>
+                    parseFloat(document.getElementById(id).value.replace(/,/g, '')) || 0;
 
-                let formatted = hasilPerhitungan.toLocaleString('id-ID', {
+                const format = angka => Math.round(angka).toLocaleString('id-ID', {
                     minimumFractionDigits: 0,
                     maximumFractionDigits: 2
                 });
 
-                document.getElementById('pulang').placeholder = formatted;
+                const gilingKotor = ambilAngka('giling_kotor');
+                const pinjam = ambilAngka('pinjam');
 
+                const ongkos = gilingKotor * 0.09;
+                const berasBersih = gilingKotor - ongkos - pinjam;
+
+                document.getElementById('pulang').placeholder =
+                    `${format(ongkos)} | ${format(berasBersih)}`;
+            }
+
+            ['giling_kotor', 'pinjam'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updatePlaceholder);
             });
 
             //  document.getElementById('giling_kotor').addEventListener('input', function() {
