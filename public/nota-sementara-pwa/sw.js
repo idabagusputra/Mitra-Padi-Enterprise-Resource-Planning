@@ -35,7 +35,9 @@ self.addEventListener("activate", (e) =>
                 Promise.all(
                     k
                         .filter(
-                            (n) => /^(nota-sementara-|Nota-Sementara)/.test(n) && n !== CACHE,
+                            (n) =>
+                                /^(nota-sementara-|Nota-Sementara)/.test(n) &&
+                                n !== CACHE,
                         )
                         .map((n) => caches.delete(n)),
                 ),
