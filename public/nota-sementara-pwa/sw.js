@@ -1,12 +1,16 @@
-const VERSI = "v4"; // NAIKKAN setiap kali pwa.js, manifest atau ikon diubah
+const VERSI = "v6"; // NAIKKAN setiap kali pwa.js, manifest atau ikon diubah
 const CACHE = "nota-sementara-" + VERSI;
 const CDN = "https://cdn.jsdelivr.net/npm/";
 const FILES = [
     "./index.html",
     "./manifest.json",
     "./pwa.js",
-    "./icon-192.png",
-    "./icon-512.png",
+    "./icons/apple-touch-icon-180.png",
+    "./icons/icon-192.png",
+    "./icons/icon-512.png",
+    "./icons/maskable-192.png",
+    "./icons/maskable-512.png",
+    "./icons/favicon-32.png",
     CDN + "bootstrap@5.3.0/dist/css/bootstrap.min.css",
     CDN + "bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js",
     CDN + "bootstrap-icons@1.10.0/font/bootstrap-icons.css",
