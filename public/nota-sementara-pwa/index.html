@@ -7,22 +7,20 @@
             content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
         />
         <title>Nota Giling Sementara</title>
-        <link rel="manifest" href="./manifest.json" />
-        <meta name="theme-color" content="#cb0c9f" />
+        <link rel="manifest" href="manifest.json" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-title" content="Nota Giling" />
-        <link rel="apple-touch-icon" href="./icon-192.png" />
+        <link rel="apple-touch-icon" href="icon-192.png" />
         <link
-            href="./vendor/bootstrap.min.css"
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
             rel="stylesheet"
         />
         <link
-            href="./vendor/bootstrap-icons.css"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css"
             rel="stylesheet"
         />
         <!-- html2canvas for PNG export -->
-        <script src="./vendor/html2canvas.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
         <style>
             /* ============================================
            ROOT VARIABLES - Matching buku-gilingan theme
@@ -1374,7 +1372,7 @@
         <!-- Hidden container for PNG rendering -->
         <div id="nota-preview-container"></div>
 
-        <script src="./vendor/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
         <script>
             document.addEventListener("DOMContentLoaded", function () {
                 // Set today's date
@@ -1402,30 +1400,6 @@
                     });
                 }
 
-                function bacaPetani() {
-                    try {
-                        return JSON.parse(localStorage.getItem("daftarPetani")) || {};
-                    } catch {
-                        return {};
-                    }
-                }
-
-                function simpanPetani(data) {
-                    try {
-                        const semua = bacaPetani();
-                        data.forEach((p) => (semua[p.id] = p));
-                        localStorage.setItem("daftarPetani", JSON.stringify(semua));
-                    } catch (error) {
-                        console.warn(error);
-                    }
-                }
-
-                function cariPetaniTersimpan(term) {
-                    return Object.values(bacaPetani()).filter((p) =>
-                        p.nama.toLowerCase().includes(term.toLowerCase()),
-                    );
-                }
-
                 searchGlobalInput.addEventListener("input", function () {
                     const searchTerm = this.value.trim();
 
@@ -1435,26 +1409,14 @@
                         fetch(
                             `/search-petani-stok?term=${encodeURIComponent(searchTerm)}`,
                         )
-                            .then((response) => {
-                                if (!response.ok) throw new Error(response.status);
-                                return response.json();
-                            })
-                            .then((data) => {
-                                simpanPetani(data);
-                                return data;
-                            })
-                            .catch((error) => {
-                                // Offline: pakai petani yang pernah dicari
-                                console.warn("Pencarian offline:", error);
-                                return cariPetaniTersimpan(searchTerm);
-                            })
+                            .then((response) => response.json())
                             .then((data) => {
                                 searchResults.innerHTML = "";
                                 searchResults.classList.add("active");
 
                                 if (data.length === 0) {
                                     searchResults.innerHTML =
-                                        '<div class="p-3 text-center text-muted">Tidak ada petani ditemukan. Nama boleh diketik langsung.</div>';
+                                        '<div class="p-3 text-center text-muted">Tidak ada petani ditemukan</div>';
                                     return;
                                 }
 
@@ -2432,7 +2394,7 @@
                                 <tr class="calculation-row">
                                     <td class="small-text">Menir Pulang</td>
                                     <td>:</td>
-                                    <td class="bold">${formatCurrency(formData.jumlahMenirPulang, getDecimalPlaces(formData.jumlahMenirPulang))} Kg</td>
+                                    <td class="bold">${formatCurrency(formData.jumlahKongaPulang, getDecimalPlaces(formData.jumlahMenirPulang))} Kg</td>
                                     <td></td>
                                     <td></td>
 
@@ -2964,6 +2926,6 @@
             // Tambahkan paling bawah sebelum penutup });
             setJemurMode("N");
         </script>
-        <script src="./pwa.js"></script>
+        <script src="pwa.js"></script>
     </body>
 </html>
