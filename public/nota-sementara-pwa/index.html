@@ -7,8 +7,6 @@
             content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
         />
         <title>Nota Giling Sementara</title>
-        <link rel="manifest" href="manifest.json" />
-        <link href="vendor/fa/css/all.min.css" rel="stylesheet" />
         <link
             href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
             rel="stylesheet"
@@ -922,6 +920,27 @@
                                         </div>
                                     </div>
 
+                                    <!--
+                                    <div class="col-md-3 col-6">
+                                        <div class="form-group">
+                                            <label
+                                                for="jemur"
+                                                class="form-label"
+                                                >Jemur (Karung)</label
+                                            >
+                                            <input
+                                                class="form-control number-format"
+                                                type="text"
+                                                name="jemur"
+                                                id="jemur"
+                                                inputmode="numeric"
+                                                placeholder="0"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                    -->
+
                                     <div class="col-md-3 col-6">
                                         <div class="form-group">
                                             <label
@@ -1330,8 +1349,8 @@
                             class="btn btn-info-gradient"
                             id="downloadPng"
                         >
-                            <i class="bi bi-share me-1"></i>
-                            BAGIKAN
+                            <i class="bi bi-download me-1"></i>
+                            SIMPAN
                         </button>
                         <button
                             type="button"
@@ -1572,24 +1591,27 @@
                 // Add initial pengambilan item
                 addPengambilanItem();
 
-                // Beri tahu pengguna jika ada isian wajib yang kosong
-                // (di iOS, balon peringatan bawaan sering tidak terlihat)
-                let sudahDiperingatkan = false;
+                // Pesan jika ada kolom wajib yang kosong (sebagian HP tidak menampilkannya)
+                let sudahDiingatkan = false;
                 document.getElementById("gilingForm").addEventListener(
                     "invalid",
                     function (e) {
-                        if (sudahDiperingatkan) return;
-                        sudahDiperingatkan = true;
-                        const grup = e.target.closest(".form-group");
-                        const label = grup && grup.querySelector("label");
+                        if (sudahDiingatkan) return;
+                        sudahDiingatkan = true;
+                        const kolom = e.target;
+                        const label = kolom
+                            .closest(".form-group")
+                            ?.querySelector("label");
                         const nama = label
                             ? label.textContent.trim()
-                            : e.target.name;
-                        setTimeout(function () {
-                            alert("Mohon isi: " + nama);
-                            e.target.focus();
-                            sudahDiperingatkan = false;
-                        }, 0);
+                            : kolom.placeholder || kolom.name;
+                        setTimeout(() => {
+                            alert(
+                                `Kolom "${nama}" belum diisi. Isi 0 jika tidak ada.`,
+                            );
+                            kolom.focus();
+                            sudahDiingatkan = false;
+                        });
                     },
                     true,
                 );
@@ -1765,9 +1787,7 @@
                     );
                     currentNotaHtml = notaHtml;
 
-                    // Create blob and show in modal
-                    const blob = new Blob([notaHtml], { type: "text/html" });
-                    const url = URL.createObjectURL(blob);
+                    // Tampilkan di modal
 
                     const pdfViewer = document.getElementById("pdfViewer");
                     const loadingSpinner =
@@ -1792,7 +1812,7 @@
                         pdfViewer.style.display = "block";
                     };
 
-                    pdfViewer.src = url;
+                    pdfViewer.srcdoc = notaHtml;
 
                     // Print functionality untuk thermal 80mm
                     document.getElementById("printPdf").onclick = function () {
@@ -1897,68 +1917,77 @@
                         iframe.contentWindow.print();
                     };
 
-                    // Siapkan gambar lebih dulu, karena iOS hanya mengizinkan
-                    // menu bagikan jika dipanggil langsung saat tombol ditekan
-                    siapkanKirim(formData, calculations, pengambilanData);
+                    // Siapkan JPG lebih dulu agar menu Bagikan bisa langsung
+                    // terbuka saat tombol ditekan (syarat iOS/Android)
+                    siapkanFileNota(formData, calculations, pengambilanData);
                 }
 
-                let antreanGambar = Promise.resolve();
+                let fileNota = null;
                 let nomorNota = 0;
+                let antrianNota = Promise.resolve();
 
-                function siapkanKirim(formData, calculations, pengambilanData) {
+                function siapkanFileNota(
+                    formData,
+                    calculations,
+                    pengambilanData,
+                ) {
                     const tombol = document.getElementById("downloadPng");
                     const nomor = ++nomorNota;
+                    fileNota = null;
                     tombol.disabled = true;
-                    tombol.textContent = "MENYIAPKAN...";
-                    tombol.onclick = null;
+                    tombol.innerHTML =
+                        '<span class="spinner-border spinner-border-sm me-1"></span>MENYIAPKAN...';
 
-                    antreanGambar = antreanGambar.then(async function () {
-                        let file = null;
+                    antrianNota = antrianNota.then(async () => {
                         try {
-                            file = await buatGambarNota(
+                            const file = await buatFileNota(
                                 formData,
                                 calculations,
                                 pengambilanData,
                             );
+                            if (nomor === nomorNota) fileNota = file;
                         } catch (error) {
                             console.error("Gagal membuat gambar:", error);
                         }
-                        if (nomor !== nomorNota) return; // sudah ada nota yang lebih baru
-
+                        if (nomor !== nomorNota) return;
                         tombol.disabled = false;
                         tombol.innerHTML =
-                            '<i class="bi bi-share me-1"></i> BAGIKAN';
-                        tombol.onclick = function () {
-                            if (file) {
-                                kirimNota(file);
-                            } else {
-                                alert(
-                                    "Gagal membuat gambar. Buat nota sekali lagi.",
-                                );
-                            }
-                        };
+                            '<i class="bi bi-share me-1"></i>SIMPAN';
                     });
+
+                    tombol.onclick = function () {
+                        if (!fileNota) {
+                            alert("Gagal membuat gambar. Silakan coba lagi.");
+                            siapkanFileNota(
+                                formData,
+                                calculations,
+                                pengambilanData,
+                            );
+                            return;
+                        }
+                        bagikanNota(fileNota);
+                    };
                 }
 
-                function kirimNota(file) {
+                function bagikanNota(file) {
                     const data = { files: [file] };
                     if (!navigator.canShare || !navigator.canShare(data)) {
                         alert(
-                            "Menu bagikan tidak tersedia. Buka aplikasi lewat alamat https:// di Safari atau dari Home Screen.",
+                            "Browser ini tidak mendukung Bagikan. Buka lewat Safari (iOS) atau Chrome (Android) dengan alamat https.",
                         );
                         return;
                     }
-                    navigator.share(data).catch(function (error) {
+                    navigator.share(data).catch((error) => {
+                        // AbortError = pengguna menutup menu Bagikan
                         if (error.name !== "AbortError") {
-                            alert(
-                                "Gagal membuka menu bagikan: " + error.message,
-                            );
+                            console.error(error);
+                            alert("Gagal membagikan nota. Silakan coba lagi.");
                         }
                     });
                 }
 
-                // Membuat gambar nota (lebar 80mm)
-                async function buatGambarNota(
+                // Buat file JPG nota (FORCE 80mm)
+                async function buatFileNota(
                     formData,
                     calculations,
                     pengambilanData,
@@ -2054,10 +2083,13 @@
                             /[^a-zA-Z0-9]/g,
                             "_",
                         );
+
+                        // Format nama file NamaPetani_Tanggal, JPG kualitas 1.0
                         const blob = await new Promise((resolve) =>
-                            canvas.toBlob(resolve, "image/jpeg", 0.95),
+                            canvas.toBlob(resolve, "image/jpeg", 1.0),
                         );
                         if (!blob) throw new Error("Gambar kosong");
+
                         return new File(
                             [blob],
                             `${sanitizedName}_${timestamp}.jpg`,
