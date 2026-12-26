@@ -922,26 +922,6 @@
                                         </div>
                                     </div>
 
-                                    {{--
-                                    <div class="col-md-3 col-6">
-                                        <div class="form-group">
-                                            <label
-                                                for="jemur"
-                                                class="form-label"
-                                                >Jemur (Karung)</label
-                                            >
-                                            <input
-                                                class="form-control number-format"
-                                                type="text"
-                                                name="jemur"
-                                                id="jemur"
-                                                inputmode="numeric"
-                                                placeholder="0"
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-                                    --}}
 
                                     <div class="col-md-3 col-6">
                                         <div class="form-group">
@@ -1593,6 +1573,26 @@
                 // Add initial pengambilan item
                 addPengambilanItem();
 
+                // Beri tahu pengguna jika ada isian wajib yang kosong
+                // (di iOS, balon peringatan bawaan sering tidak terlihat)
+                let sudahDiperingatkan = false;
+                document.getElementById("gilingForm").addEventListener(
+                    "invalid",
+                    function (e) {
+                        if (sudahDiperingatkan) return;
+                        sudahDiperingatkan = true;
+                        const grup = e.target.closest(".form-group");
+                        const label = grup && grup.querySelector("label");
+                        const nama = label ? label.textContent.trim() : e.target.name;
+                        setTimeout(function () {
+                            alert("Mohon isi: " + nama);
+                            e.target.focus();
+                            sudahDiperingatkan = false;
+                        }, 0);
+                    },
+                    true,
+                );
+
                 // Form submission
                 document
                     .getElementById("gilingForm")
@@ -1780,7 +1780,7 @@
                         .classList.remove("active");
 
                     // Show modal
-                    const modal = new bootstrap.Modal(
+                    const modal = bootstrap.Modal.getOrCreateInstance(
                         document.getElementById("pdfModal"),
                     );
                     modal.show();
@@ -2789,8 +2789,6 @@
                 document.getElementById("biaya_giling").value = "9";
                 document.getElementById("biaya_buruh_giling").value = "80";
                 document.getElementById("biaya_buruh_jemur").value = "8,000";
-                document.getElementById("harga_konga").value = "300,000";
-                document.getElementById("harga_menir").value = "5,000";
                 document.getElementById("bunga").value = "2";
                 document.getElementById("harga_jual").value = "0";
                 // Tambahkan paling bawah sebelum penutup });
