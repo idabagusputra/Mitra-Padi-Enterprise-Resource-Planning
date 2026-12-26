@@ -4697,6 +4697,20 @@ padding-top: 6mm;
 
             // Initial calculations on load
             document.addEventListener("DOMContentLoaded", () => {
+                // Kosongkan data lama saat PWA baru dibuka (bukan saat refresh)
+                const modePwa =
+                    window.matchMedia("(display-mode: standalone)").matches ||
+                    window.navigator.standalone === true;
+                if (modePwa && !sessionStorage.getItem("sesiAktif")) {
+                    [
+                        "jumlahData",
+                        "danaJumlahData",
+                        "sakData",
+                        "danaSakData",
+                    ].forEach((key) => localStorage.removeItem(key));
+                    sessionStorage.setItem("sesiAktif", "1");
+                }
+
                 // Restore data dari localStorage
                 restoreFromLocalStorage();
 
