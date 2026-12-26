@@ -1,23 +1,17 @@
-const VERSI = "v2"; // NAIKKAN (v2, v3, ...) setiap kali ada file yang diubah
-const CACHE = "Nota-Sementara" + VERSI;
+const VERSI = "v3"; // NAIKKAN setiap kali ada file yang diubah
+const CACHE = "nota-sementara-" + VERSI;
 const FILES = [
-    "./",
     "./index.html",
     "./manifest.json",
     "./pwa.js",
     "./icon-192.png",
-    "./vendor/fa/webfonts/fa-solid-900.woff2",
-    "./vendor/fa/webfonts/fa-v4compatibility.ttf",
-    "./vendor/fa/webfonts/fa-v4compatibility.woff2",
-    "./vendor/fa/webfonts/fa-brands-400.ttf",
-    "./vendor/fa/webfonts/fa-brands-400.woff2",
-    "./vendor/fa/webfonts/fa-regular-400.ttf",
-    "./vendor/fa/webfonts/fa-regular-400.woff2",
-    "./vendor/fa/webfonts/fa-solid-900.ttf",
-    "./vendor/fa/css/all.min.css",
-    "./vendor/html2canvas.min.js",
-    "./vendor/jspdf.umd.min.js",
     "./icon-512.png",
+    "./vendor/bootstrap.min.css",
+    "./vendor/bootstrap.bundle.min.js",
+    "./vendor/bootstrap-icons.css",
+    "./vendor/fonts/bootstrap-icons.woff2",
+    "./vendor/fonts/bootstrap-icons.woff",
+    "./vendor/html2canvas.min.js",
 ];
 
 self.addEventListener("install", (e) =>
@@ -36,19 +30,34 @@ self.addEventListener("activate", (e) =>
             .then((k) =>
                 Promise.all(
                     k
-                        .filter((n) => n.startsWith("beras-") && n !== CACHE)
+                        .filter(
+                            (n) =>
+                                /^(nota-sementara-|Nota-Sementara)/.test(n) &&
+                                n !== CACHE,
+                        )
                         .map((n) => caches.delete(n)),
                 ),
-            ),
+            )
+            .then(() => self.clients.claim()),
     ),
 );
 self.addEventListener("fetch", (e) => {
     if (e.request.method !== "GET") return;
+    // Data petani selalu dari server, jangan dari cache
+    if (new URL(e.request.url).pathname.endsWith("/search-petani-stok")) return;
     e.respondWith(
         caches
             .open(CACHE)
             .then((c) => c.match(e.request, { ignoreSearch: true }))
-            .then((r) => r || fetch(e.request)),
+            .then(async (r) => {
+                if (r) return r;
+                // Alamat folder (tanpa index.html) juga dibuka dari cache
+                if (new URL(e.request.url).pathname.endsWith("/nota-sementara-pwa/")) {
+                    const halaman = await caches.match("./index.html", { cacheName: CACHE });
+                    if (halaman) return halaman;
+                }
+                return fetch(e.request);
+            }),
     );
 });
 self.addEventListener("message", (e) => {
