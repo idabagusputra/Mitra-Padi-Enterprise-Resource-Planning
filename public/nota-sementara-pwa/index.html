@@ -1330,8 +1330,8 @@
                             class="btn btn-info-gradient"
                             id="downloadPng"
                         >
-                            <i class="bi bi-download me-1"></i>
-                            SIMPAN
+                            <i class="bi bi-share me-1"></i>
+                            BAGIKAN
                         </button>
                         <button
                             type="button"
@@ -1927,7 +1927,7 @@
 
                         tombol.disabled = false;
                         tombol.innerHTML =
-                            '<i class="bi bi-whatsapp me-1"></i> KIRIM WA';
+                            '<i class="bi bi-share me-1"></i> BAGIKAN';
                         tombol.onclick = function () {
                             if (file) {
                                 kirimNota(file);
@@ -1942,23 +1942,19 @@
 
                 function kirimNota(file) {
                     const data = { files: [file] };
-                    if (navigator.canShare && navigator.canShare(data)) {
-                        navigator.share(data).catch(function (error) {
-                            if (error.name !== "AbortError") unduhNota(file);
-                        });
-                    } else {
-                        unduhNota(file);
+                    if (!navigator.canShare || !navigator.canShare(data)) {
+                        alert(
+                            "Menu bagikan tidak tersedia. Buka aplikasi lewat alamat https:// di Safari atau dari Home Screen.",
+                        );
+                        return;
                     }
-                }
-
-                function unduhNota(file) {
-                    const link = document.createElement("a");
-                    link.href = URL.createObjectURL(file);
-                    link.download = file.name;
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                    alert("Gambar diunduh. Lampirkan gambar ini di WhatsApp.");
+                    navigator.share(data).catch(function (error) {
+                        if (error.name !== "AbortError") {
+                            alert(
+                                "Gagal membuka menu bagikan: " + error.message,
+                            );
+                        }
+                    });
                 }
 
                 // Membuat gambar nota (lebar 80mm)
@@ -2004,7 +2000,7 @@
                         );
 
                         const canvas = await html2canvas(notaElement, {
-                            scale: 3,
+                            scale: 5,
                             useCORS: true,
                             allowTaint: true,
                             backgroundColor: "#ffffff",
