@@ -922,7 +922,6 @@
                                         </div>
                                     </div>
 
-
                                     <div class="col-md-3 col-6">
                                         <div class="form-group">
                                             <label
@@ -1583,7 +1582,9 @@
                         sudahDiperingatkan = true;
                         const grup = e.target.closest(".form-group");
                         const label = grup && grup.querySelector("label");
-                        const nama = label ? label.textContent.trim() : e.target.name;
+                        const nama = label
+                            ? label.textContent.trim()
+                            : e.target.name;
                         setTimeout(function () {
                             alert("Mohon isi: " + nama);
                             e.target.focus();
@@ -1896,31 +1897,76 @@
                         iframe.contentWindow.print();
                     };
 
-                    // Download PNG functionality
-                    document.getElementById("downloadPng").onclick =
-                        function () {
-                            downloadAsPng(
+                    // Siapkan gambar lebih dulu, karena iOS hanya mengizinkan
+                    // menu bagikan jika dipanggil langsung saat tombol ditekan
+                    siapkanKirim(formData, calculations, pengambilanData);
+                }
+
+                let antreanGambar = Promise.resolve();
+                let nomorNota = 0;
+
+                function siapkanKirim(formData, calculations, pengambilanData) {
+                    const tombol = document.getElementById("downloadPng");
+                    const nomor = ++nomorNota;
+                    tombol.disabled = true;
+                    tombol.textContent = "MENYIAPKAN...";
+                    tombol.onclick = null;
+
+                    antreanGambar = antreanGambar.then(async function () {
+                        let file = null;
+                        try {
+                            file = await buatGambarNota(
                                 formData,
                                 calculations,
                                 pengambilanData,
                             );
+                        } catch (error) {
+                            console.error("Gagal membuat gambar:", error);
+                        }
+                        if (nomor !== nomorNota) return; // sudah ada nota yang lebih baru
+
+                        tombol.disabled = false;
+                        tombol.innerHTML =
+                            '<i class="bi bi-whatsapp me-1"></i> KIRIM WA';
+                        tombol.onclick = function () {
+                            if (file) {
+                                kirimNota(file);
+                            } else {
+                                alert(
+                                    "Gagal membuat gambar. Buat nota sekali lagi.",
+                                );
+                            }
                         };
+                    });
                 }
 
-                // Download as PNG function (FORCE 80mm)
-                async function downloadAsPng(
+                function kirimNota(file) {
+                    const data = { files: [file] };
+                    if (navigator.canShare && navigator.canShare(data)) {
+                        navigator.share(data).catch(function (error) {
+                            if (error.name !== "AbortError") unduhNota(file);
+                        });
+                    } else {
+                        unduhNota(file);
+                    }
+                }
+
+                function unduhNota(file) {
+                    const link = document.createElement("a");
+                    link.href = URL.createObjectURL(file);
+                    link.download = file.name;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    alert("Gambar diunduh. Lampirkan gambar ini di WhatsApp.");
+                }
+
+                // Membuat gambar nota (lebar 80mm)
+                async function buatGambarNota(
                     formData,
                     calculations,
                     pengambilanData,
                 ) {
-                    const downloadProgress =
-                        document.getElementById("downloadProgress");
-                    const iframeContainer =
-                        document.querySelector(".iframe-container");
-
-                    downloadProgress.classList.add("active");
-                    iframeContainer.style.display = "none";
-
                     try {
                         const container = document.getElementById(
                             "nota-preview-container",
@@ -1958,7 +2004,7 @@
                         );
 
                         const canvas = await html2canvas(notaElement, {
-                            scale: 5,
+                            scale: 3,
                             useCORS: true,
                             allowTaint: true,
                             backgroundColor: "#ffffff",
@@ -2007,27 +2053,26 @@
                             },
                         });
 
-                        const link = document.createElement("a");
                         const timestamp = new Date().toISOString().slice(0, 10);
                         const sanitizedName = formData.namaPetani.replace(
                             /[^a-zA-Z0-9]/g,
                             "_",
                         );
-
-                        // ✅ FIX: Format nama file NamaPetani_Tanggal
-                        // link.download = `${sanitizedName}_${timestamp}.png`;
-                        // link.href = canvas.toDataURL('image/png', 1.0);
-                        link.download = `${sanitizedName}_${timestamp}.jpg`;
-                        link.href = canvas.toDataURL("image/jpeg", 1.0); // Gunakan JPEG untuk ukuran file lebih kecil, kualitas tetap bagus untuk nota dengan banyak area putih
-                        link.click();
-
-                        container.innerHTML = "";
-                    } catch (error) {
-                        console.error("Error generating PNG:", error);
-                        alert("Gagal membuat gambar PNG. Silakan coba lagi.");
+                        const blob = await new Promise((resolve) =>
+                            canvas.toBlob(resolve, "image/jpeg", 0.95),
+                        );
+                        if (!blob) throw new Error("Gambar kosong");
+                        return new File(
+                            [blob],
+                            `${sanitizedName}_${timestamp}.jpg`,
+                            {
+                                type: "image/jpeg",
+                            },
+                        );
                     } finally {
-                        downloadProgress.classList.remove("active");
-                        iframeContainer.style.display = "block";
+                        document.getElementById(
+                            "nota-preview-container",
+                        ).innerHTML = "";
                     }
                 }
 
