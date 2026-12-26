@@ -1,4 +1,4 @@
-const VERSI = "v2"; // NAIKKAN (v2, v3, ...) setiap kali ada file yang diubah
+const VERSI = "v1"; // NAIKKAN (v2, v3, ...) setiap kali ada file yang diubah
 const CACHE = "beras-" + VERSI;
 const FILES = [
     "./",
