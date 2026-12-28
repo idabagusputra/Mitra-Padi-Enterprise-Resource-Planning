@@ -1,4 +1,4 @@
-const VERSI = "v6"; // NAIKKAN setiap kali pwa.js, manifest atau ikon diubah
+const VERSI = "v7"; // NAIKKAN setiap kali pwa.js, manifest atau ikon diubah
 const CACHE = "nota-sementara-" + VERSI;
 const CDN = "https://cdn.jsdelivr.net/npm/";
 const FILES = [

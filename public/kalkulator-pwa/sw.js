@@ -1,5 +1,5 @@
 const VERSI = "v4"; // NAIKKAN (v2, v3, ...) setiap kali ada file yang diubah
-const CACHE = "kalkulator-beras-" + VERSI;
+const CACHE = "kalkulator-" + VERSI;
 const FILES = [
     "./",
     "./index.html",
