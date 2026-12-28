@@ -5,7 +5,7 @@ const FILES = [
     "./index.html",
     "./manifest.json",
     "./pwa.js",
-    "./icon-512.png",
+    "./icon-192.png",
     "./vendor/fa/webfonts/fa-solid-900.woff2",
     "./vendor/fa/webfonts/fa-v4compatibility.ttf",
     "./vendor/fa/webfonts/fa-v4compatibility.woff2",
