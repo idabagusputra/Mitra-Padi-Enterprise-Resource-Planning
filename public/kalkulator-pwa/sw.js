@@ -1,11 +1,11 @@
-const VERSI = "v4"; // NAIKKAN (v2, v3, ...) setiap kali ada file yang diubah
-const CACHE = "kalkulator-" + VERSI;
+const VERSI = "v5"; // NAIKKAN (v2, v3, ...) setiap kali ada file yang diubah
+const CACHE = "kalkulator-beras-" + VERSI;
 const FILES = [
     "./",
     "./index.html",
     "./manifest.json",
     "./pwa.js",
-    "./icon-192.png",
+    "./icon-512.png",
     "./vendor/fa/webfonts/fa-solid-900.woff2",
     "./vendor/fa/webfonts/fa-v4compatibility.ttf",
     "./vendor/fa/webfonts/fa-v4compatibility.woff2",
