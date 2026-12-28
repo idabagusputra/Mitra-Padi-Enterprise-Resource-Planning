@@ -1,4 +1,4 @@
-const VERSI = "v4"; // NAIKKAN (v2, v3, ...) setiap kali ada file yang diubah
+const VERSI = "v5"; // NAIKKAN (v2, v3, ...) setiap kali ada file yang diubah
 const CACHE = "kalkulator-beras-" + VERSI;
 const FILES = [
     "./",
