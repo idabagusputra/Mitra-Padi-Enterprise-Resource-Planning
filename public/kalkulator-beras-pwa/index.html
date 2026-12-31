@@ -3153,6 +3153,32 @@ padding-top: 6mm;
             //     }
             // }
 
+            // === UNDUH JPG (Android / Desktop) ===
+            // Pakai Blob, bukan data URL: data URL yang besar gagal diunduh di Android
+            function unduhJPG(canvas, namaFile) {
+                canvas.toBlob(
+                    (blob) => {
+                        if (!blob) {
+                            alert("Gagal membuat gambar. Silakan coba lagi.");
+                            return;
+                        }
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement("a");
+                        link.href = url;
+                        link.download = namaFile;
+                        document.body.appendChild(link);
+                        link.click();
+                        // Beri waktu Android mengambil file sebelum URL dihapus
+                        setTimeout(() => {
+                            document.body.removeChild(link);
+                            URL.revokeObjectURL(url);
+                        }, 60000);
+                    },
+                    "image/jpeg",
+                    0.95,
+                );
+            }
+
             async function saveNotaAsJPG(calculatorType) {
                 const notaContent = generateNotaHTML(calculatorType);
 
@@ -3201,7 +3227,13 @@ padding-top: 6mm;
                 iframe.contentDocument.open();
                 iframe.contentDocument.write(html);
                 iframe.contentDocument.close();
-                iframe.onload = async function () {
+                // Tunggu load (dengan cadangan jika event load sudah lewat)
+                await new Promise((resolve) => {
+                    iframe.onload = resolve;
+                    setTimeout(resolve, 200);
+                });
+
+                try {
                     const iframeBody = iframe.contentDocument.body;
 
                     // === SEMBUNYIKAN header-foot SEBELUM CAPTURE ===
@@ -3213,27 +3245,23 @@ padding-top: 6mm;
                     // Tunggu render selesai
                     await new Promise((r) => setTimeout(r, 300));
                     // === 🔍 Render tajam dengan html2canvas ===
-                    const scale = window.devicePixelRatio * 4; // atau 3-6 sesuai kebutuhan
+                    const scale = 4; // tetap 4 agar canvas tidak terlalu besar untuk HP Android
                     const canvas = await html2canvas(iframeBody, {
                         scale: scale,
                         useCORS: true,
                         backgroundColor: "#fff",
                         logging: false,
                     });
-                    // Konversi ke JPG dengan kualitas maksimal
-                    const imgData = canvas.toDataURL("image/jpeg", 1.0);
-                    // Buat link download
-                    const link = document.createElement("a");
-                    link.href = imgData;
-                    link.download = `nota_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.jpg`;
-                    document.body.appendChild(link);
-                    link.click();
-                    // Bersihkan setelah download
-                    setTimeout(() => {
-                        document.body.removeChild(link);
-                        document.body.removeChild(iframe);
-                    }, 100);
-                };
+                    unduhJPG(
+                        canvas,
+                        `nota_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.jpg`,
+                    );
+                } catch (error) {
+                    console.error("Gagal unduh nota:", error);
+                    alert("Gagal membuat gambar: " + error.message);
+                } finally {
+                    document.body.removeChild(iframe);
+                }
             }
 
             // === FUNGSI iOS - PAKAI IFRAME YANG SAMA PERSIS ===
@@ -4435,7 +4463,8 @@ padding-top: 6mm;
                 await new Promise((r) => setTimeout(r, 400));
 
                 const iframeBody = iframe.contentDocument.body;
-                const scale = window.devicePixelRatio * 4;
+                // iOS tetap seperti semula, Android dibatasi 4
+                const scale = isIOS ? window.devicePixelRatio * 4 : 4;
 
                 const canvas = await html2canvas(iframeBody, {
                     scale,
@@ -4486,13 +4515,10 @@ padding-top: 6mm;
                 }
 
                 // ---- Android / Desktop: langsung download ----
-                const imgData = canvas.toDataURL("image/jpeg", 1.0);
-                const link = document.createElement("a");
-                link.href = imgData;
-                link.download = `rata_harga_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.jpg`;
-                document.body.appendChild(link);
-                link.click();
-                setTimeout(() => document.body.removeChild(link), 100);
+                unduhJPG(
+                    canvas,
+                    `rata_harga_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.jpg`,
+                );
             }
 
             // ============================================================
@@ -4552,7 +4578,8 @@ padding-top: 6mm;
                 await new Promise((r) => setTimeout(r, 400));
 
                 const iframeBody = iframe.contentDocument.body;
-                const scale = window.devicePixelRatio * 4;
+                // iOS tetap seperti semula, Android dibatasi 4
+                const scale = isIOS ? window.devicePixelRatio * 4 : 4;
 
                 const canvas = await html2canvas(iframeBody, {
                     scale,
@@ -4603,13 +4630,10 @@ padding-top: 6mm;
                 }
 
                 // ---- Android / Desktop: langsung download ----
-                const imgData = canvas.toDataURL("image/jpeg", 1.0);
-                const link = document.createElement("a");
-                link.href = imgData;
-                link.download = `rata_harga_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.jpg`;
-                document.body.appendChild(link);
-                link.click();
-                setTimeout(() => document.body.removeChild(link), 100);
+                unduhJPG(
+                    canvas,
+                    `rata_harga_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.jpg`,
+                );
             }
 
             function showNotaModalAndroid(calculatorType) {
